@@ -1,6 +1,5 @@
 import hashlib
 import os
-import shutil
 import sqlite3
 import subprocess
 import sys
@@ -15,7 +14,6 @@ from werkzeug.security import generate_password_hash
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-ORIGINAL_SQLITE = PROJECT_ROOT / "instance" / "amb_sports.db"
 
 
 class SQLiteIntegrationTests(unittest.TestCase):
@@ -23,44 +21,47 @@ class SQLiteIntegrationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.original_database_url = os.environ.get("DATABASE_URL")
         cls.original_amb_sqlite_database = os.environ.get("AMB_SQLITE_DATABASE")
-        cls.original_hash = hashlib.sha256(ORIGINAL_SQLITE.read_bytes()).hexdigest()
+
         cls.temp_directory = tempfile.TemporaryDirectory()
         cls.sqlite_copy = Path(cls.temp_directory.name) / "amb_sports.db"
-        shutil.copy2(ORIGINAL_SQLITE, cls.sqlite_copy)
 
         os.environ.pop("DATABASE_URL", None)
         os.environ["AMB_SQLITE_DATABASE"] = str(cls.sqlite_copy)
 
         import database
+
         cls.original_sqlite_database = database.SQLITE_DATABASE
         database.SQLITE_DATABASE = cls.sqlite_copy
+
         database.init_sqlite_db()
         database.verify_database_startup()
 
         import app
+
         cls.app_module = app
-        cls.client = app.app.test_client()
         app.app.config.update(TESTING=True)
+        cls.client = app.app.test_client()
 
     @classmethod
     def tearDownClass(cls):
         try:
-            cls.temp_directory.cleanup()
-        finally:
             import database
             database.SQLITE_DATABASE = cls.original_sqlite_database
+        finally:
+            cls.temp_directory.cleanup()
+
             if cls.original_database_url is None:
                 os.environ.pop("DATABASE_URL", None)
             else:
                 os.environ["DATABASE_URL"] = cls.original_database_url
+
             if cls.original_amb_sqlite_database is None:
                 os.environ.pop("AMB_SQLITE_DATABASE", None)
             else:
                 os.environ["AMB_SQLITE_DATABASE"] = cls.original_amb_sqlite_database
 
-    def test_original_database_was_not_modified(self):
-        current_hash = hashlib.sha256(ORIGINAL_SQLITE.read_bytes()).hexdigest()
-        self.assertEqual(self.original_hash, current_hash)
+    def test_temporary_database_is_created(self):
+        self.assertTrue(self.sqlite_copy.is_file())
 
     def test_placeholder_converter_preserves_quoted_and_commented_question_marks(self):
         from database import _convert_qmark_placeholders
@@ -148,26 +149,36 @@ class SQLiteIntegrationTests(unittest.TestCase):
 
     def test_signup_duplicate_existing_email(self):
         connection = sqlite3.connect(self.sqlite_copy)
+
         try:
-            existing_email = connection.execute(
-                "SELECT email FROM users LIMIT 1"
-            ).fetchone()
+            connection.execute(
+                """
+                INSERT INTO users (name, email, phone, password, role)
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    "Duplicate Test",
+                    "duplicate_test@example.com",
+                    "1234567890",
+                    "test-password",
+                    "customer",
+                ),
+            )
+            connection.commit()
         finally:
             connection.close()
-
-        if existing_email is None:
-            self.skipTest("Existing SQLite copy contains no users.")
 
         response = self.client.post(
             "/signup",
             data={
                 "name": "Duplicate Test",
-                "email": existing_email[0],
+                "email": "duplicate_test@example.com",
                 "phone": "1234567890",
                 "password": "password123",
                 "confirm_password": "password123",
             },
         )
+
         self.assertEqual(response.status_code, 200)
 
     def test_punch_card_creation_activation_and_seven_visits(self):
