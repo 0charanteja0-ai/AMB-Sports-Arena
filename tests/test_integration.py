@@ -1061,7 +1061,7 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
             stored_by_sport["Swimming"][1],
             "Swimming Monthly Without Training",
         )
-        self.assertEqual(stored_by_sport["Swimming"][2], "")
+    self.assertEqual(stored_by_sport["Swimming"][2], "06:30")
         self.assertEqual(stored_by_sport["Badminton"][1], "Hourly Court Booking")
         self.assertEqual(stored_by_sport["Badminton"][2], "10:00")
 
