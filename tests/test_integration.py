@@ -1009,7 +1009,10 @@ class PostgreSQLIntegrationTests(unittest.TestCase):
         self.assertIsNotNone(user_id)
         self._login(email, password)
 
-        future_date = (date.today() + timedelta(days=30)).isoformat()
+        future_booking_date = date.today() + timedelta(days=30)
+        while future_booking_date.weekday() == 0:
+            future_booking_date += timedelta(days=1)
+        future_date = future_booking_date.isoformat()
 
         swimming = self.client.post(
             "/booking",
