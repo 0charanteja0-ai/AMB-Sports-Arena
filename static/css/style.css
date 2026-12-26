@@ -488,3 +488,91 @@ input,select,textarea { accent-color:#20aeb0; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
 }
+
+
+/* ===== AMB premium identity refresh — December 2026 ===== */
+:root {
+  --navy-950:#071522;
+  --navy-900:#0b2030;
+  --navy-800:#14344a;
+  --aqua:#62ddd7;
+  --aqua-dark:#087f83;
+  --gold:#d9bd78;
+  --ink:#132a38;
+  --muted:#6d7f8b;
+  --line:#e4ebee;
+  --surface-soft:#f5f8f9;
+  --shadow:0 22px 60px rgba(7,28,43,.09);
+  --container:1240px;
+}
+body { background:#fff; color:var(--ink); }
+.container { width:min(var(--container),calc(100% - 56px)); }
+.site-header { height:88px; }
+.site-header:not(.solid) { background:linear-gradient(180deg,rgba(4,15,26,.82),rgba(4,15,26,.08)); }
+.brand-mark { border-radius:13px; width:48px; height:48px; font-family:"Manrope",sans-serif; font-weight:800; }
+.brand-name strong { letter-spacing:.04em; }
+.nav-links a { font-size:13px; color:#eef5f7; }
+.nav-links a:hover { color:var(--aqua); }
+.button { min-height:48px; padding:13px 23px; border-radius:9px; font-size:13px; font-weight:800; }
+.button-primary { background:linear-gradient(135deg,#7ce9df,#4dc9c8); color:#06202a; box-shadow:0 10px 25px rgba(73,203,199,.2); }
+.button-primary:hover { background:#8bece4; }
+.button-outline { border:1px solid rgba(255,255,255,.5); }
+.public-hero { min-height:790px; background-image:linear-gradient(90deg,rgba(3,14,25,.96) 0%,rgba(4,19,32,.83) 47%,rgba(4,19,32,.25) 100%),url("https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=2000&q=90"); background-position:center 48%; }
+.public-hero::before { background:radial-gradient(ellipse at 78% 48%,rgba(70,216,208,.2),transparent 36%); }
+.public-hero::after { height:150px; }
+.hero-inner { padding-top:110px; }
+.hero-copy { max-width:760px; }
+.public-hero h1 { font-size:clamp(62px,7.6vw,100px); line-height:.98; letter-spacing:-.075em; max-width:760px; }
+.public-hero h1 em { color:#73e4dc; }
+.hero-lede { max-width:560px; font-size:17px; line-height:1.85; color:#d5e1e6; }
+.hero-meta { margin-top:56px; }
+.hero-meta > div { min-width:160px; }
+.hero-meta strong { font-size:19px; }
+.section { padding:104px 0; }
+.section-soft { background:#f4f7f8; }
+.section-heading h2 { color:#112a39; }
+.section-heading p { color:#70818d; }
+.sports-grid { gap:24px; }
+.sport-feature { min-height:450px; border-radius:18px; box-shadow:0 18px 48px rgba(8,28,42,.12); }
+.sport-feature.swimming { background-image:linear-gradient(180deg,rgba(4,18,29,.02) 10%,rgba(4,18,29,.9) 100%),url("https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=1300&q=85"); }
+.sport-feature.badminton { background-image:linear-gradient(180deg,rgba(4,18,29,.02) 10%,rgba(4,18,29,.9) 100%),url("https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=1300&q=85"); background-position:center; }
+.sport-feature:hover { transform:translateY(-5px); }
+.sport-feature-content { padding:38px; }
+.sport-feature h3 { font-size:40px; }
+.plan-grid { gap:18px; }
+.plan-card { border-radius:16px; padding:28px; box-shadow:0 8px 28px rgba(10,35,50,.045); }
+.plan-card:hover { transform:translateY(-4px); }
+.plan-card.featured { border:1px solid rgba(196,164,94,.65); border-top:3px solid var(--gold); }
+.plan-label { color:#0b8586; }
+.plan-price { color:#102b3b; }
+.info-panel { border:1px solid #e6edef; border-radius:16px; box-shadow:0 12px 35px rgba(10,35,50,.055); }
+.info-panel h3 { color:#132c3b; }
+.info-row { font-size:13px; }
+.facility-tag { background:#f7fafb; border-color:#e5edef; }
+.footer { background:#061522; padding:58px 0; }
+.footer h3 { font-size:14px; letter-spacing:.08em; text-transform:uppercase; }
+.footer a:hover { color:var(--aqua); }
+.auth-body { background:radial-gradient(circle at 15% 20%,rgba(86,219,211,.16),transparent 30%),linear-gradient(145deg,#061522,#12364a); }
+.auth-card { border:1px solid #e5edef; border-radius:18px; }
+.app-page { background:#f3f7f8; }
+.app-header { background:#071522; }
+.app-main { padding-top:48px; }
+.panel,.booking-card,.stat-card,.sport-choice { border-radius:16px; }
+.panel { box-shadow:0 12px 35px rgba(10,35,50,.05); }
+.panel-head { background:#fff; }
+.booking-side { border-radius:16px; }
+@media (max-width:760px) {
+  .container,.content-narrow { width:calc(100% - 34px); }
+  .site-header { height:72px; }
+  .public-hero { min-height:740px; background-position:58% center; }
+  .hero-inner { padding-top:90px; }
+  .public-hero h1 { font-size:clamp(49px,12vw,70px); }
+  .hero-lede { font-size:15px; }
+  .section { padding:76px 0; }
+  .sport-feature { min-height:370px; }
+  .sport-feature-content { padding:27px; }
+  .hero-meta { margin-top:42px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important; }
+}
