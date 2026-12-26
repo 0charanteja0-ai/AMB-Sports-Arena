@@ -4,208 +4,160 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Book a Facility | AMB Sports Arena</title>
-    <style>
-        * { box-sizing: border-box; }
-
-        body {
-            margin: 0;
-            padding: 25px 15px;
-            background: #07131e;
-            color: #f5f9fc;
-            font-family: Arial, sans-serif;
-        }
-
-        .container {
-            max-width: 650px;
-            margin: 25px auto;
-            padding: 28px;
-            background: #102333;
-            border: 1px solid #203b50;
-            border-radius: 16px;
-        }
-
-        h1 { margin-top: 0; }
-        .muted { color: #a4b3c0; line-height: 1.6; }
-
-        label {
-            display: block;
-            margin: 18px 0 7px;
-            font-weight: bold;
-        }
-
-        input, select, textarea {
-            width: 100%;
-            padding: 13px;
-            border: 1px solid #385166;
-            border-radius: 8px;
-            background: #071a29;
-            color: white;
-            font-size: 15px;
-        }
-
-        textarea { resize: vertical; }
-
-        button {
-            width: 100%;
-            margin-top: 22px;
-            padding: 14px;
-            border: 0;
-            border-radius: 8px;
-            background: #16b8e8;
-            color: #07131e;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .back {
-            display: inline-block;
-            margin-bottom: 20px;
-            color: #16b8e8;
-            text-decoration: none;
-        }
-
-        .info {
-            margin-top: 15px;
-            padding: 13px;
-            border-radius: 8px;
-            background: #173448;
-            color: #dceaf2;
-            line-height: 1.6;
-            font-size: 14px;
-        }
-
-        .hidden { display: none; }
-
-        .message {
-            margin: 12px 0;
-            padding: 12px;
-            border-radius: 8px;
-            background: #18384b;
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
-<div class="container">
-    <a class="back" href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
-
-    <h1>Book a Facility</h1>
-    <p class="muted">Choose your sport and submit a booking request. All requests are subject to management confirmation.</p>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-            <div class="message">{{ message }}</div>
-        {% endfor %}
-    {% endwith %}
-
-    <form method="POST" action="{{ url_for('booking') }}">
-        <label for="sport">Select Sport</label>
-        <select id="sport" name="sport" required>
-            <option value="">Choose a sport</option>
-            <option value="Swimming">Swimming</option>
-            <option value="Badminton">Badminton</option>
-        </select>
-
-        <label for="booking_date">Booking Date</label>
-        <input type="date" id="booking_date" name="booking_date"
-               min="{{ today }}" required>
-
-        <div id="swimmingFields" class="hidden">
-            <label for="swimmingType">Swimming Session</label>
-            <select id="swimmingType" name="booking_type" disabled>
-                <option value="">Choose a session</option>
-                <option value="Swimming Morning">Morning — 6 AM to 8 AM</option>
-                <option value="Swimming Evening">Evening — 4 PM to 8 PM</option>
-            </select>
-            <div class="info">
-                Swimming timings:<br>
-                Morning: 6 AM–8 AM<br>
-                Evening: 4 PM–8 PM
-            </div>
+<body class="app-page">
+    <header class="app-header">
+        <div class="container app-nav">
+            <a href="{{ url_for('dashboard') }}" class="brand">
+                <span class="brand-mark">AMB</span>
+                <span class="brand-name"><strong>Sports Arena</strong><small>Booking</small></span>
+            </a>
+            <a class="button button-outline button-small" href="{{ url_for('dashboard') }}">← Dashboard</a>
         </div>
+    </header>
+    <main class="container app-main">
+        <div class="booking-layout">
+            <section class="booking-card">
+                <div class="kicker" style="color:#8b7138">Request a session</div>
+                <h1>Book a Facility</h1>
+                <p style="color:var(--muted)">Choose a sport and submit a request. Management confirmation is required.</p>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+                <form method="POST" action="{{ url_for('booking') }}">
+                    <div class="booking-grid">
+                        <div class="form-field">
+                            <label for="sport">Select Sport</label>
+                            <select id="sport" name="sport" required>
+                                <option value="">Choose a sport</option>
+                                <option value="Swimming">Swimming</option>
+                                <option value="Badminton">Badminton</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label for="booking_date">Booking Date</label>
+                            <input type="date" id="booking_date" name="booking_date" min="{{ today }}" required>
+                        </div>
 
-        <div id="badmintonFields" class="hidden">
-            <label for="badmintonType">Badminton Service</label>
-            <select id="badmintonType" name="booking_type" disabled>
-                <option value="">Choose a service</option>
-                <option value="Monthly Membership">Monthly Membership — ₹1,500/person/month</option>
-                <option value="Hourly Court Booking">Hourly Court Booking — ₹500/court/hour</option>
-                <option value="Kids Coaching">Kids Coaching — ₹2,500/child/month</option>
-            </select>
+                        <div id="swimmingFields" class="hidden full">
+                            <div class="booking-grid">
+                                <div class="form-field">
+                                    <label for="swimmingType">Swimming Package</label>
+                                    <select id="swimmingType" name="booking_type" disabled>
+                                        <option value="">Choose a package</option>
+                                        <option value="Swimming Monthly With Training">Monthly with training — ₹3,500</option>
+                                        <option value="Swimming Monthly Without Training">Monthly without training — ₹3,000</option>
+                                        <option value="Swimming 15-Day With Training">15-day with training — ₹2,000</option>
+                                        <option value="Swimming 15-Day Without Training">15-day without training — ₹1,500</option>
+                                        <option value="Swimming 7-Visit Punch Card">7-Visit Punch Card — ₹1,000</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label for="swimmingSession">Session</label>
+                                    <select id="swimmingSession" name="swimming_session" disabled>
+                                        <option value="">Choose a session</option>
+                                        <option value="Morning">Morning</option>
+                                        <option value="Evening">Evening</option>
+                                    </select>
+                                </div>
+                                <div class="form-field full">
+                                    <label for="preferredSwimmingTime">Preferred Start Time</label>
+                                    <input type="time" id="preferredSwimmingTime" name="preferred_time" disabled>
+                                </div>
+                            </div>
+                        </div>
 
-            <label for="groupSize">Number of People / Children</label>
-            <input type="number" id="groupSize" name="group_size"
-                   min="1" max="20" value="4" disabled>
+                        <div id="badmintonFields" class="hidden full">
+                            <div class="booking-grid">
+                                <div class="form-field">
+                                    <label for="badmintonType">Badminton Service</label>
+                                    <select id="badmintonType" name="booking_type" disabled>
+                                        <option value="">Choose a service</option>
+                                        <option value="Monthly Membership">Monthly Membership — ₹1,500/person/month</option>
+                                        <option value="Hourly Court Booking">Hourly Court Booking — ₹500/court/hour</option>
+                                        <option value="Kids Coaching">Kids Coaching — ₹2,500/child/month</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label for="groupSize">Number of People / Children</label>
+                                    <input type="number" id="groupSize" name="group_size" min="1" max="20" value="4" disabled>
+                                </div>
+                                <div class="form-field full">
+                                    <label for="preferredTime">Preferred Start Time</label>
+                                    <input type="time" id="preferredTime" name="preferred_time" disabled>
+                                </div>
+                            </div>
+                        </div>
 
-            <label for="preferredTime">Preferred Start Time</label>
-            <input type="time" id="preferredTime" name="preferred_time" disabled>
-
-            <div class="info">
-                <strong>Badminton timings and rules</strong><br>
-                Court hours: 5 AM–9 PM.<br>
-                Monthly memberships: Monday–Saturday only.<br>
-                Hourly court bookings: Monday–Sunday.<br>
-                5 PM–7 PM is reserved for coaching.<br>
-                Monthly membership and hourly court booking require 4–6 people per court.
-            </div>
+                        <div class="form-field full">
+                            <label for="notes">Additional Notes (Optional)</label>
+                            <textarea id="notes" name="notes" rows="4" maxlength="500" placeholder="Any additional information..."></textarea>
+                        </div>
+                        <div class="full">
+                            <button type="submit" class="button button-primary" style="width:100%">Submit Booking Request</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+            <aside class="booking-side">
+                <h3>Facility guidance</h3>
+                <div class="info-row"><span>Membership swimming</span><strong>Morning 6–8 · Evening 5–8</strong></div>
+                <div class="info-row"><span>Punch-card swimming</span><strong>Morning 6–8 · Evening 4–8</strong></div>
+                <div class="info-row"><span>Training</span><strong>Tue–Sat</strong></div>
+                <div class="info-row"><span>Maintenance holiday</span><strong>Monday</strong></div>
+                <div class="info-row"><span>Badminton courts</span><strong>5 AM–9 PM</strong></div>
+                <div class="info-row"><span>Coaching reserved</span><strong>5–7 PM</strong></div>
+                <p style="font-size:13px;color:#b9ccd5;margin-top:18px">Monthly badminton memberships are Monday–Saturday. Hourly court bookings are Monday–Sunday. Special ladies timing applicability requires administrator confirmation.</p>
+            </aside>
         </div>
+    </main>
 
-        <label for="notes">Additional Notes (Optional)</label>
-        <textarea id="notes" name="notes" rows="3"
-                  maxlength="500" placeholder="Any additional information..."></textarea>
+    <script>
+        const sportSelect = document.getElementById("sport");
+        const swimmingFields = document.getElementById("swimmingFields");
+        const badmintonFields = document.getElementById("badmintonFields");
+        const swimmingType = document.getElementById("swimmingType");
+        const swimmingSession = document.getElementById("swimmingSession");
+        const preferredSwimmingTime = document.getElementById("preferredSwimmingTime");
+        const badmintonType = document.getElementById("badmintonType");
+        const groupSize = document.getElementById("groupSize");
+        const preferredTime = document.getElementById("preferredTime");
 
-        <button type="submit">Submit Booking Request</button>
-    </form>
-</div>
-
-<script>
-    const sportSelect = document.getElementById("sport");
-    const swimmingFields = document.getElementById("swimmingFields");
-    const badmintonFields = document.getElementById("badmintonFields");
-
-    const swimmingType = document.getElementById("swimmingType");
-    const badmintonType = document.getElementById("badmintonType");
-    const groupSize = document.getElementById("groupSize");
-    const preferredTime = document.getElementById("preferredTime");
-
-    function updateForm() {
-        const sport = sportSelect.value;
-
-        swimmingFields.classList.toggle("hidden", sport !== "Swimming");
-        badmintonFields.classList.toggle("hidden", sport !== "Badminton");
-
-        swimmingType.disabled = sport !== "Swimming";
-        swimmingType.required = sport === "Swimming";
-
-        badmintonType.disabled = sport !== "Badminton";
-        badmintonType.required = sport === "Badminton";
-
-        groupSize.disabled = sport !== "Badminton";
-        preferredTime.disabled = sport !== "Badminton";
-
-        preferredTime.required = sport === "Badminton";
-
-        updateBadmintonFields();
-    }
-
-    function updateBadmintonFields() {
-        const service = badmintonType.value;
-
-        if (service === "Kids Coaching") {
-            groupSize.min = "1";
-            groupSize.max = "20";
-            groupSize.value = "1";
-        } else if (service) {
-            groupSize.min = "4";
-            groupSize.max = "6";
-            groupSize.value = "4";
+        function updateBadmintonFields() {
+            const service = badmintonType.value;
+            if (service === "Kids Coaching") {
+                groupSize.min = "1"; groupSize.max = "20"; groupSize.value = "1";
+            } else if (service) {
+                groupSize.min = "4"; groupSize.max = "6"; groupSize.value = "4";
+            }
         }
-    }
 
-    sportSelect.addEventListener("change", updateForm);
-    badmintonType.addEventListener("change", updateBadmintonFields);
+        function updateForm() {
+            const sport = sportSelect.value;
+            swimmingFields.classList.toggle("hidden", sport !== "Swimming");
+            badmintonFields.classList.toggle("hidden", sport !== "Badminton");
+            swimmingType.disabled = sport !== "Swimming";
+            swimmingType.required = sport === "Swimming";
+            swimmingSession.disabled = sport !== "Swimming";
+            swimmingSession.required = sport === "Swimming";
+            preferredSwimmingTime.disabled = sport !== "Swimming";
+            preferredSwimmingTime.required = sport === "Swimming";
 
-    updateForm();
-</script>
+            badmintonType.disabled = sport !== "Badminton";
+            badmintonType.required = sport === "Badminton";
+
+            groupSize.disabled = sport !== "Badminton";
+            preferredTime.disabled = sport !== "Badminton";
+            preferredTime.required = sport === "Badminton";
+            updateBadmintonFields();
+        }
+
+        sportSelect.addEventListener("change", updateForm);
+        badmintonType.addEventListener("change", updateBadmintonFields);
+        updateForm();
+    </script>
 </body>
 </html>

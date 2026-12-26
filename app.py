@@ -2,16 +2,24 @@
 import os
 import re
 import sys
-import sqlite3
-from contextlib import contextmanager
 from datetime import date, datetime, timedelta
 from functools import wraps
+import hashlib
 
 from flask import (
     Flask, render_template, request, redirect,
     url_for, session, flash, abort
 )
 from werkzeug.security import generate_password_hash, check_password_hash
+
+from database import (
+    CourtBookingConflictError,
+    DuplicateEmailError,
+    database_backend,
+    get_db,
+    init_sqlite_db,
+    verify_database_startup,
+)
 
 
 # --------------------------------------------------
@@ -30,99 +38,37 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
 )
 
-DATABASE = os.path.join(app.instance_path, "amb_sports.db")
-
 BADMINTON_COURTS = [1, 2]
 
 VALID_STATUSES = ["Pending", "Approved", "Rejected"]
 
+SWIMMING_PACKAGE_PRICES = {
+    "Swimming Monthly With Training": 3500,
+    "Swimming Monthly Without Training": 3000,
+    "Swimming 15-Day With Training": 2000,
+    "Swimming 15-Day Without Training": 1500,
+    "Swimming 7-Visit Punch Card": 1000,
+}
 
-# --------------------------------------------------
-# DATABASE CONNECTION AND HELPERS
-# --------------------------------------------------
-
-@contextmanager
-def get_db():
-    os.makedirs(app.instance_path, exist_ok=True)
-
-    db = sqlite3.connect(DATABASE)
-    db.row_factory = sqlite3.Row
-    db.execute("PRAGMA foreign_keys = ON")
-    db.execute("PRAGMA busy_timeout = 5000")
-
-    try:
-        yield db
-        db.commit()
-    except Exception:
-        db.rollback()
-        raise
-    finally:
-        db.close()
-
-
-def add_column_if_missing(db, table, column, definition):
-    columns = [
-        row["name"]
-        for row in db.execute(
-            f"PRAGMA table_info({table})"
-        ).fetchall()
-    ]
-
-    if column not in columns:
-        db.execute(
-            f"ALTER TABLE {table} ADD COLUMN {column} {definition}"
-        )
+BADMINTON_PACKAGE_PRICES = {
+    "Monthly Membership": 1500,
+    "Hourly Court Booking": 500,
+    "Kids Coaching": 2500,
+}
 
 
 def init_db():
-    with get_db() as db:
+    if database_backend() == "sqlite":
+        init_sqlite_db()
+    else:
+        verify_database_startup()
 
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                email TEXT NOT NULL UNIQUE,
-                phone TEXT NOT NULL,
-                password TEXT NOT NULL,
-                created_at TEXT DEFAULT CURRENT_TIMESTAMP
-            )
-        """)
 
-        db.execute("""
-            CREATE TABLE IF NOT EXISTS bookings (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NOT NULL,
-                sport TEXT NOT NULL,
-                booking_date TEXT NOT NULL,
-                session TEXT NOT NULL,
-                preferred_time TEXT,
-                notes TEXT,
-                status TEXT DEFAULT 'Pending',
-                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (user_id) REFERENCES users(id)
-            )
-        """)
-
-        # Migrate older databases without deleting existing records.
-        add_column_if_missing(
-            db, "users", "role", "TEXT DEFAULT 'customer'"
-        )
-
-        add_column_if_missing(
-            db, "bookings", "booking_type", "TEXT DEFAULT ''"
-        )
-
-        add_column_if_missing(
-            db, "bookings", "group_size", "INTEGER DEFAULT 1"
-        )
-
-        add_column_if_missing(
-            db, "bookings", "amount", "INTEGER DEFAULT 0"
-        )
-
-        add_column_if_missing(
-            db, "bookings", "court_number", "INTEGER"
-        )
+# Gunicorn startup performs read-only verification only. Local Python startup
+# and the explicit bootstrap command initialize/verify below in __main__.
+_executable_name = os.path.basename(sys.argv[0]).lower()
+if "gunicorn" in _executable_name:
+    verify_database_startup()
 
 
 # --------------------------------------------------
@@ -203,6 +149,47 @@ def validate_badminton_time(value):
         coaching_end
     ):
         return False, "5 PM to 7 PM is reserved for coaching."
+
+    return True, ""
+
+
+def validate_swimming_booking(selected_date, booking_type, preferred_time):
+    if booking_type not in SWIMMING_PACKAGE_PRICES:
+        return False, "Please select a valid swimming package."
+
+    if selected_date.weekday() == 0:
+        return False, "The swimming pool is closed for maintenance on Mondays."
+
+    if "With Training" in booking_type and selected_date.weekday() > 5:
+        return False, "Swimming training is available Tuesday to Saturday only."
+
+    try:
+        start = parse_booking_time(preferred_time)
+    except (ValueError, TypeError):
+        return False, "Please select a valid swimming start time."
+
+    if booking_type == "Swimming 7-Visit Punch Card":
+        valid_morning = (
+            start >= start.replace(hour=6, minute=0)
+            and start < start.replace(hour=8, minute=0)
+        )
+        valid_evening = (
+            start >= start.replace(hour=16, minute=0)
+            and start < start.replace(hour=20, minute=0)
+        )
+        if not (valid_morning or valid_evening):
+            return False, "Punch-card swimming times are 6 AM–8 AM or 4 PM–8 PM."
+    else:
+        valid_morning = (
+            start >= start.replace(hour=6, minute=0)
+            and start < start.replace(hour=8, minute=0)
+        )
+        valid_evening = (
+            start >= start.replace(hour=17, minute=0)
+            and start < start.replace(hour=20, minute=0)
+        )
+        if not (valid_morning or valid_evening):
+            return False, "Membership swimming times are 6 AM–8 AM or 5 PM–8 PM."
 
     return True, ""
 
@@ -328,31 +315,38 @@ def signup():
             flash("Passwords do not match.", "error")
             return render_template("signup.html")
 
-        with get_db() as db:
+        try:
+            with get_db() as db:
 
-            existing = db.execute(
-                "SELECT id FROM users WHERE email = ?",
-                (email,)
-            ).fetchone()
+                existing = db.execute(
+                    "SELECT id FROM users WHERE email = ?",
+                    (email,)
+                ).fetchone()
 
-            if existing:
-                flash(
-                    "An account with this email already exists.",
-                    "error"
-                )
-                return render_template("signup.html")
+                if existing:
+                    flash(
+                        "An account with this email already exists.",
+                        "error"
+                    )
+                    return render_template("signup.html")
 
-            db.execute("""
-                INSERT INTO users (
-                    name, email, phone, password
-                )
-                VALUES (?, ?, ?, ?)
-            """, (
-                name,
-                email,
-                phone,
-                generate_password_hash(password)
-            ))
+                db.execute("""
+                    INSERT INTO users (
+                        name, email, phone, password
+                    )
+                    VALUES (?, ?, ?, ?)
+                """, (
+                    name,
+                    email,
+                    phone,
+                    generate_password_hash(password)
+                ))
+        except DuplicateEmailError:
+            flash(
+                "An account with this email already exists.",
+                "error"
+            )
+            return render_template("signup.html")
 
         flash(
             "Account created successfully. Please log in.",
@@ -424,10 +418,31 @@ def dashboard():
             ORDER BY id DESC
         """, (session["user_id"],)).fetchall()
 
+        punch_cards = db.execute("""
+            SELECT *
+            FROM punch_cards
+            WHERE user_id = ?
+            ORDER BY id DESC
+        """, (session["user_id"],)).fetchall()
+
+        today_iso = date.today().isoformat()
+        for card in punch_cards:
+            if (
+                card["status"] == "active"
+                and card["expiry_date"]
+                and card["expiry_date"] < today_iso
+            ):
+                db.execute(
+                    "UPDATE punch_cards SET status = 'expired' WHERE id = ?",
+                    (card["id"],),
+                )
+                card["status"] = "expired"
+
     return render_template(
         "dashboard.html",
         name=session.get("user_name", "Customer"),
-        bookings=bookings
+        bookings=bookings,
+        punch_cards=punch_cards,
     )
 
 
@@ -494,26 +509,84 @@ def booking():
         # ------------------------------
 
         if sport == "Swimming":
+            legacy_swimming_packages = {
+                "Swimming Morning": "Swimming Monthly Without Training",
+                "Swimming Evening": "Swimming Monthly Without Training",
+            }
+            if booking_type in legacy_swimming_packages:
+                if not preferred_time:
+                    preferred_time = (
+                        "06:30"
+                        if booking_type == "Swimming Morning"
+                        else "17:30"
+                    )
+                if not request.form.get("swimming_session", "").strip():
+                    session_name = (
+                        "Morning"
+                        if booking_type == "Swimming Morning"
+                        else "Evening"
+                    )
+                    # Stored in request.form is immutable; retain the value locally
+                    # for the session consistency check below.
+                    legacy_session_name = session_name
+                else:
+                    legacy_session_name = request.form.get(
+                        "swimming_session", ""
+                    ).strip()
+                booking_type = legacy_swimming_packages[booking_type]
 
-            if booking_type not in [
-                "Swimming Morning",
-                "Swimming Evening"
-            ]:
-                flash(
-                    "Please select a swimming session.",
-                    "error"
-                )
+            if booking_type not in SWIMMING_PACKAGE_PRICES:
+                flash("Please select a valid swimming package.", "error")
+                return redirect(url_for("booking"))
+
+            valid, error = validate_swimming_booking(
+                selected_date,
+                booking_type,
+                preferred_time,
+            )
+            if not valid:
+                flash(error, "error")
                 return redirect(url_for("booking"))
 
             session_name = (
-                "Morning"
-                if booking_type == "Swimming Morning"
-                else "Evening"
+                legacy_session_name
+                if "legacy_session_name" in locals()
+                else request.form.get("swimming_session", "").strip()
             )
+            if session_name not in ["Morning", "Evening"]:
+                flash("Please select a swimming session.", "error")
+                return redirect(url_for("booking"))
 
-            amount = 0
+            start = parse_booking_time(preferred_time)
+            if booking_type == "Swimming 7-Visit Punch Card":
+                session_valid = (
+                    session_name == "Morning"
+                    and start >= start.replace(hour=6, minute=0)
+                    and start < start.replace(hour=8, minute=0)
+                ) or (
+                    session_name == "Evening"
+                    and start >= start.replace(hour=16, minute=0)
+                    and start < start.replace(hour=20, minute=0)
+                )
+            else:
+                session_valid = (
+                    session_name == "Morning"
+                    and start >= start.replace(hour=6, minute=0)
+                    and start < start.replace(hour=8, minute=0)
+                ) or (
+                    session_name == "Evening"
+                    and start >= start.replace(hour=17, minute=0)
+                    and start < start.replace(hour=20, minute=0)
+                )
+            if not session_valid:
+                flash(
+                    "The selected swimming time does not match the chosen session.",
+                    "error",
+                )
+                return redirect(url_for("booking"))
+
+            amount = SWIMMING_PACKAGE_PRICES[booking_type]
             group_size = 1
-            preferred_time = ""
 
         # ------------------------------
         # BADMINTON
@@ -583,10 +656,34 @@ def booking():
                     )
                     return redirect(url_for("booking"))
 
+                valid, error = validate_badminton_time(preferred_time)
+                if not valid:
+                    flash(error, "error")
+                    return redirect(url_for("booking"))
+
                 amount = 1500
 
             else:
+                try:
+                    coaching_start = parse_booking_time(preferred_time)
+                except (ValueError, TypeError):
+                    flash("Please select a valid kids coaching time.", "error")
+                    return redirect(url_for("booking"))
+
+                coaching_end = coaching_start + timedelta(hours=1)
+                reserved_start = coaching_start.replace(hour=17, minute=0)
+                reserved_end = coaching_start.replace(hour=19, minute=0)
+                if coaching_start < reserved_start or coaching_end > reserved_end:
+                    flash(
+                        "Kids coaching must fit within the reserved "
+                        "5 PM to 7 PM coaching window.",
+                        "error",
+                    )
+                    return redirect(url_for("booking"))
+
                 amount = 2500
+
+            amount = BADMINTON_PACKAGE_PRICES[booking_type]
 
             session_name = booking_type
 
@@ -624,7 +721,7 @@ def booking():
                     )
                     return redirect(url_for("booking"))
 
-            db.execute("""
+            booking_cursor = db.execute("""
                 INSERT INTO bookings (
                     user_id,
                     sport,
@@ -637,6 +734,7 @@ def booking():
                     amount
                 )
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                RETURNING id
             """, (
                 session["user_id"],
                 sport,
@@ -648,6 +746,34 @@ def booking():
                 group_size,
                 amount
             ))
+            booking_row = booking_cursor.fetchone()
+            booking_id = booking_row["id"]
+
+            if (
+                sport == "Swimming"
+                and booking_type == "Swimming 7-Visit Punch Card"
+            ):
+                activation_date = date.today()
+                expiry_date = activation_date + timedelta(days=30)
+                db.execute("""
+                    INSERT INTO punch_cards (
+                        user_id,
+                        booking_id,
+                        activation_date,
+                        expiry_date,
+                        total_visits,
+                        used_visits,
+                        remaining_visits,
+                        status,
+                        payment_status
+                    )
+                    VALUES (?, ?, ?, ?, 7, 0, 7, 'pending', 'pending')
+                """, (
+                    session["user_id"],
+                    booking_id,
+                    activation_date.isoformat(),
+                    expiry_date.isoformat(),
+                ))
 
         flash(
             "Your booking request has been submitted "
@@ -710,12 +836,22 @@ def admin_dashboard():
             """
         ).fetchone()["total"]
 
+        punch_cards = db.execute("""
+            SELECT punch_cards.*,
+                   users.name AS customer_name,
+                   users.email AS customer_email
+            FROM punch_cards
+            JOIN users ON punch_cards.user_id = users.id
+            ORDER BY punch_cards.id DESC
+        """).fetchall()
+
     return render_template(
         "admin.html",
         bookings=bookings,
         total_bookings=total_bookings,
         pending_bookings=pending_bookings,
-        approved_bookings=approved_bookings
+        approved_bookings=approved_bookings,
+        punch_cards=punch_cards,
     )
 
 
@@ -738,71 +874,99 @@ def update_booking_status(booking_id):
         flash("Invalid booking status.", "error")
         return redirect(url_for("admin_dashboard"))
 
-    with get_db() as db:
+    try:
+        with get_db() as db:
 
-        # Lock the database while checking and assigning courts.
-        db.execute("BEGIN IMMEDIATE")
+            if database_backend() == "sqlite":
+                db.execute("BEGIN IMMEDIATE")
+                booking = db.execute(
+                    "SELECT * FROM bookings WHERE id = ?",
+                    (booking_id,)
+                ).fetchone()
+            else:
+                booking = db.execute(
+                    "SELECT * FROM bookings WHERE id = ? FOR UPDATE",
+                    (booking_id,)
+                ).fetchone()
 
-        booking = db.execute(
-            "SELECT * FROM bookings WHERE id = ?",
-            (booking_id,)
-        ).fetchone()
-
-        if not booking:
-            flash("Booking not found.", "error")
-            return redirect(url_for("admin_dashboard"))
-
-        court_number = booking["court_number"]
-
-        if (
-            new_status == "Approved"
-            and booking["sport"] == "Badminton"
-            and booking["booking_type"] == "Hourly Court Booking"
-        ):
-
-            valid, error = validate_badminton_time(
-                booking["preferred_time"]
-            )
-
-            if not valid:
-                flash(error, "error")
+            if not booking:
+                flash("Booking not found.", "error")
                 return redirect(url_for("admin_dashboard"))
 
-            court_number = None
+            court_number = booking["court_number"]
 
-            # Exclude this booking itself during re-approval.
-            for court in BADMINTON_COURTS:
+            if (
+                new_status == "Approved"
+                and booking["sport"] == "Badminton"
+                and booking["booking_type"] == "Hourly Court Booking"
+            ):
 
-                if court_is_free(
-                    db,
-                    booking["booking_date"],
-                    booking["preferred_time"],
-                    court,
-                    exclude_booking_id=booking_id
-                ):
-                    court_number = court
-                    break
-
-            if court_number is None:
-                flash(
-                    "Cannot approve: both courts are occupied "
-                    "during this time.",
-                    "error"
+                valid, error = validate_badminton_time(
+                    booking["preferred_time"]
                 )
-                return redirect(url_for("admin_dashboard"))
 
-        if new_status != "Approved":
-            court_number = None
+                if not valid:
+                    flash(error, "error")
+                    return redirect(url_for("admin_dashboard"))
 
-        db.execute("""
-            UPDATE bookings
-            SET status = ?, court_number = ?
-            WHERE id = ?
-        """, (
-            new_status,
-            court_number,
-            booking_id
-        ))
+                if database_backend() == "postgresql":
+                    for court in BADMINTON_COURTS:
+                        lock_identity = (
+                            f"{court}:{booking['booking_date']}"
+                        )
+                        lock_key = int(
+                            hashlib.sha256(
+                                lock_identity.encode("utf-8")
+                            ).hexdigest()[:15],
+                            16,
+                        )
+                        db.execute(
+                            "SELECT pg_advisory_xact_lock(?)",
+                            (lock_key,)
+                        )
+
+                court_number = None
+
+                # Exclude this booking itself during re-approval.
+                for court in BADMINTON_COURTS:
+
+                    if court_is_free(
+                        db,
+                        booking["booking_date"],
+                        booking["preferred_time"],
+                        court,
+                        exclude_booking_id=booking_id
+                    ):
+                        court_number = court
+                        break
+
+                if court_number is None:
+                    flash(
+                        "Cannot approve: both courts are occupied "
+                        "during this time.",
+                        "error"
+                    )
+                    return redirect(url_for("admin_dashboard"))
+
+            if new_status != "Approved":
+                court_number = None
+
+            db.execute("""
+                UPDATE bookings
+                SET status = ?, court_number = ?
+                WHERE id = ?
+            """, (
+                new_status,
+                court_number,
+                booking_id
+            ))
+    except CourtBookingConflictError:
+        flash(
+            "Cannot approve: both courts are occupied "
+            "during this time.",
+            "error"
+        )
+        return redirect(url_for("admin_dashboard"))
 
     if (
         new_status == "Approved"
@@ -820,6 +984,190 @@ def update_booking_status(booking_id):
             "success"
         )
 
+    return redirect(url_for("admin_dashboard"))
+
+
+# --------------------------------------------------
+# PUNCH-CARD ADMINISTRATION
+# --------------------------------------------------
+
+@app.route("/admin/punch-card/<int:card_id>/activate", methods=["POST"])
+@admin_required
+def activate_punch_card(card_id):
+    today = date.today()
+
+    try:
+        with get_db() as db:
+            if database_backend() == "sqlite":
+                db.execute("BEGIN IMMEDIATE")
+                card = db.execute(
+                    "SELECT * FROM punch_cards WHERE id = ?",
+                    (card_id,),
+                ).fetchone()
+            else:
+                card = db.execute(
+                    "SELECT * FROM punch_cards WHERE id = ? FOR UPDATE",
+                    (card_id,),
+                ).fetchone()
+
+            if not card:
+                flash("Punch card not found.", "error")
+                return redirect(url_for("admin_dashboard"))
+
+            if card["status"] not in ["pending", "cancelled"]:
+                flash("This punch card has already been activated.", "error")
+                return redirect(url_for("admin_dashboard"))
+
+            db.execute("""
+                UPDATE punch_cards
+                SET activation_date = ?,
+                    expiry_date = ?,
+                    status = 'active',
+                    payment_status = 'confirmed'
+                WHERE id = ?
+            """, (
+                today.isoformat(),
+                (today + timedelta(days=30)).isoformat(),
+                card_id,
+            ))
+    except Exception:
+        flash("Unable to activate punch card.", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    flash("Punch card payment confirmed and activated.", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/punch-card/record-visit", methods=["POST"])
+@admin_required
+def record_punch_card_visit():
+    card_id = request.form.get("card_id", "").strip()
+    booking_id = request.form.get("booking_id", "").strip()
+
+    try:
+        card_id = int(card_id)
+        booking_id = int(booking_id)
+    except (TypeError, ValueError):
+        flash("A valid punch card and booking are required.", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    today = date.today()
+
+    try:
+        with get_db() as db:
+            if database_backend() == "sqlite":
+                db.execute("BEGIN IMMEDIATE")
+                card = db.execute(
+                    "SELECT * FROM punch_cards WHERE id = ?",
+                    (card_id,),
+                ).fetchone()
+            else:
+                card = db.execute(
+                    "SELECT * FROM punch_cards WHERE id = ? FOR UPDATE",
+                    (card_id,),
+                ).fetchone()
+
+            if not card:
+                flash("Punch card not found.", "error")
+                return redirect(url_for("admin_dashboard"))
+
+            booking = db.execute(
+                "SELECT * FROM bookings WHERE id = ?",
+                (booking_id,),
+            ).fetchone()
+
+            if not booking:
+                flash("Booking not found.", "error")
+                return redirect(url_for("admin_dashboard"))
+
+            if (
+                booking["user_id"] != card["user_id"]
+                or booking["sport"] != "Swimming"
+                or booking["booking_type"] != "Swimming 7-Visit Punch Card"
+                or booking["status"] != "Approved"
+            ):
+                flash(
+                    "The booking could not be verified for this customer and punch card.",
+                    "error",
+                )
+                return redirect(url_for("admin_dashboard"))
+
+            try:
+                booking_date = date.fromisoformat(booking["booking_date"])
+            except (TypeError, ValueError):
+                flash("The booking has an invalid date.", "error")
+                return redirect(url_for("admin_dashboard"))
+
+            valid, error = validate_swimming_booking(
+                booking_date,
+                "Swimming 7-Visit Punch Card",
+                booking["preferred_time"],
+            )
+            if not valid:
+                flash(error, "error")
+                return redirect(url_for("admin_dashboard"))
+
+            expiry_date = card["expiry_date"]
+            if expiry_date and date.fromisoformat(expiry_date) < today:
+                db.execute(
+                    "UPDATE punch_cards SET status = 'expired' WHERE id = ?",
+                    (card_id,),
+                )
+                flash("This punch card has expired.", "error")
+                return redirect(url_for("admin_dashboard"))
+
+            if card["status"] != "active":
+                flash("The punch card must be activated before visits.", "error")
+                return redirect(url_for("admin_dashboard"))
+
+            if card["remaining_visits"] <= 0:
+                db.execute(
+                    "UPDATE punch_cards SET status = 'used' WHERE id = ?",
+                    (card_id,),
+                )
+                flash("This punch card has no remaining visits.", "error")
+                return redirect(url_for("admin_dashboard"))
+
+            existing_visit = db.execute(
+                "SELECT id FROM punch_card_visits "
+                "WHERE punch_card_id = ? AND booking_id = ?",
+                (card_id, booking_id),
+            ).fetchone()
+            if existing_visit:
+                flash("This booking visit was already recorded.", "error")
+                return redirect(url_for("admin_dashboard"))
+
+            db.execute("""
+                INSERT INTO punch_card_visits (
+                    punch_card_id, booking_id, visit_date
+                )
+                VALUES (?, ?, ?)
+            """, (
+                card_id,
+                booking_id,
+                booking["booking_date"],
+            ))
+
+            remaining = card["remaining_visits"] - 1
+            used = card["used_visits"] + 1
+            status = "used" if remaining == 0 else "active"
+            db.execute("""
+                UPDATE punch_cards
+                SET used_visits = ?,
+                    remaining_visits = ?,
+                    status = ?
+                WHERE id = ?
+            """, (
+                used,
+                remaining,
+                status,
+                card_id,
+            ))
+    except Exception:
+        flash("Unable to record punch-card visit.", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    flash("Punch-card visit recorded.", "success")
     return redirect(url_for("admin_dashboard"))
 
 
@@ -879,12 +1227,16 @@ def make_admin(email):
 
 if __name__ == "__main__":
 
-    init_db()
-
-    if len(sys.argv) == 3 and sys.argv[1] == "make-admin":
+    if len(sys.argv) >= 2 and sys.argv[1] == "init-db":
+        if database_backend() == "sqlite":
+            init_db()
+        else:
+            verify_database_startup()
+    elif len(sys.argv) == 3 and sys.argv[1] == "make-admin":
+        init_db()
         make_admin(sys.argv[2])
-
     else:
+        init_db()
         app.run(
             host="127.0.0.1",
             port=int(os.environ.get("PORT", 5000)),

@@ -1,773 +1,257 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="AMB Sports Arena — Swimming and badminton facilities, memberships and sports training.">
-    <title>AMB Sports Arena | Play Beyond Limits</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --bg: #07111f;
-            --surface: #101e30;
-            --surface-light: #172940;
-            --text: #f4f8ff;
-            --muted: #9aabc0;
-            --cyan: #31d7e8;
-            --blue: #438cff;
-            --line: rgba(255,255,255,.09);
-            --radius: 22px;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: "DM Sans", sans-serif;
-            line-height: 1.6;
-        }
-        a { color: inherit; text-decoration: none; }
-        button { font: inherit; }
-        .container { width: min(1160px, 90%); margin: auto; }
-
-        .demo-note {
-            text-align: center;
-            padding: 8px 15px;
-            background: #10283a;
-            color: #bceef4;
-            font-size: 12px;
-            letter-spacing: .3px;
-        }
-
-        header {
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            background: rgba(7,17,31,.92);
-            backdrop-filter: blur(16px);
-            border-bottom: 1px solid var(--line);
-        }
-        .navbar {
-            min-height: 76px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 25px;
-        }
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            font-family: Outfit, sans-serif;
-            font-size: 21px;
-            font-weight: 800;
-            letter-spacing: -.5px;
-        }
-        .brand-mark {
-            width: 42px;
-            height: 42px;
-            border-radius: 13px;
-            display: grid;
-            place-items: center;
-            color: #06111d;
-            font-size: 18px;
-            font-weight: 900;
-            background: linear-gradient(135deg, var(--cyan), var(--blue));
-        }
-        .brand span:last-child { color: var(--cyan); }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 30px;
-            list-style: none;
-        }
-        .nav-links a {
-            color: #c2cede;
-            font-size: 14px;
-            font-weight: 600;
-            transition: color .2s;
-        }
-        .nav-links a:hover { color: var(--cyan); }
-
-        .nav-actions { display: flex; align-items: center; gap: 12px; }
-        .btn {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            gap: 8px;
-            border: 1px solid transparent;
-            border-radius: 11px;
-            padding: 12px 19px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: transform .2s, background .2s, border-color .2s;
-        }
-        .btn:hover { transform: translateY(-2px); }
-        .btn-primary {
-            color: #06121e;
-            background: linear-gradient(135deg, var(--cyan), #68aaff);
-            box-shadow: 0 8px 25px rgba(49,215,232,.16);
-        }
-        .btn-outline {
-            border-color: rgba(255,255,255,.2);
-            color: var(--text);
-            background: transparent;
-        }
-        .btn-outline:hover { border-color: var(--cyan); }
-        .menu-toggle {
-            display: none;
-            color: white;
-            border: 1px solid var(--line);
-            background: var(--surface);
-            border-radius: 9px;
-            padding: 8px 12px;
-            font-size: 21px;
-        }
-
-        .hero {
-            position: relative;
-            overflow: hidden;
-            padding: 105px 0 100px;
-            background:
-                radial-gradient(ellipse at 80% 35%, rgba(49,215,232,.13), transparent 36%),
-                radial-gradient(ellipse at 15% 90%, rgba(67,140,255,.13), transparent 35%),
-                var(--bg);
-        }
-        .hero-grid {
-            display: grid;
-            grid-template-columns: 1.08fr .92fr;
-            align-items: center;
-            gap: 55px;
-        }
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            color: var(--cyan);
-            border: 1px solid rgba(49,215,232,.25);
-            background: rgba(49,215,232,.07);
-            border-radius: 50px;
-            padding: 8px 14px;
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-        .eyebrow-dot {
-            width: 7px;
-            height: 7px;
-            background: var(--cyan);
-            border-radius: 50%;
-            box-shadow: 0 0 12px var(--cyan);
-        }
-        h1, h2, h3 { font-family: Outfit, sans-serif; line-height: 1.15; }
-        .hero h1 {
-            max-width: 680px;
-            margin: 25px 0 20px;
-            font-size: clamp(43px, 6vw, 72px);
-            letter-spacing: -2.5px;
-        }
-        .gradient-text {
-            background: linear-gradient(90deg, var(--cyan), #7baaff);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-        .hero-copy {
-            max-width: 550px;
-            color: var(--muted);
-            font-size: 17px;
-            line-height: 1.85;
-        }
-        .hero-buttons { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 31px; }
-        .hero-note { margin-top: 22px; color: #8194aa; font-size: 12px; }
-
-        .hero-visual {
-            min-height: 420px;
-            position: relative;
-            display: grid;
-            place-items: center;
-        }
-        .visual-glow {
-            position: absolute;
-            width: 320px;
-            height: 320px;
-            border-radius: 50%;
-            background: rgba(49,215,232,.13);
-            filter: blur(55px);
-        }
-        .visual-card {
-            position: relative;
-            width: min(100%, 440px);
-            min-height: 340px;
-            padding: 30px;
-            border: 1px solid rgba(255,255,255,.15);
-            border-radius: 30px;
-            background: linear-gradient(145deg, rgba(28,54,78,.95), rgba(11,25,42,.94));
-            box-shadow: 0 30px 90px rgba(0,0,0,.35);
-            transform: rotate(2deg);
-        }
-        .visual-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            color: #b9c9d9;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-        .live-pill {
-            padding: 6px 10px;
-            color: #79f0c3;
-            background: rgba(67,220,157,.1);
-            border-radius: 30px;
-            font-size: 10px;
-        }
-        .visual-title { margin-top: 36px; font-size: 31px; }
-        .visual-subtitle { margin-top: 8px; color: var(--muted); font-size: 14px; }
-        .sport-tiles {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 13px;
-            margin-top: 30px;
-        }
-        .sport-tile {
-            min-height: 112px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 16px;
-            border: 1px solid rgba(255,255,255,.1);
-            border-radius: 17px;
-            background: rgba(255,255,255,.045);
-        }
-        .sport-icon { font-size: 28px; }
-        .sport-tile strong { font-size: 14px; }
-        .sport-tile small { color: var(--muted); font-size: 11px; }
-
-        .stats {
-            border-top: 1px solid var(--line);
-            border-bottom: 1px solid var(--line);
-            background: #0b1929;
-        }
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
-        .stat {
-            padding: 26px 15px;
-            text-align: center;
-            border-right: 1px solid var(--line);
-        }
-        .stat:last-child { border-right: 0; }
-        .stat strong {
-            display: block;
-            color: var(--cyan);
-            font-family: Outfit, sans-serif;
-            font-size: 28px;
-        }
-        .stat span { color: var(--muted); font-size: 12px; }
-
-        section { padding: 90px 0; }
-        .section-heading { max-width: 650px; margin: 0 auto 45px; text-align: center; }
-        .section-tag {
-            color: var(--cyan);
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-        }
-        .section-heading h2 { margin-top: 12px; font-size: clamp(31px, 4vw, 44px); letter-spacing: -1px; }
-        .section-heading p { margin-top: 14px; color: var(--muted); font-size: 15px; }
-
-        .sports-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 23px; }
-        .sport-card {
-            position: relative;
-            overflow: hidden;
-            min-height: 310px;
-            padding: 32px;
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            background: linear-gradient(145deg, #142b42, #0d1b2c);
-        }
-        .sport-card::after {
-            content: "";
-            position: absolute;
-            width: 190px;
-            height: 190px;
-            right: -55px;
-            bottom: -65px;
-            border: 1px solid rgba(49,215,232,.17);
-            border-radius: 50%;
-            box-shadow: 0 0 0 25px rgba(49,215,232,.025), 0 0 0 50px rgba(49,215,232,.02);
-        }
-        .large-icon { font-size: 43px; }
-        .sport-card h3 { margin-top: 18px; font-size: 26px; }
-        .sport-card p { max-width: 430px; margin-top: 12px; color: var(--muted); font-size: 14px; }
-        .feature-list { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 23px; }
-        .feature-list span {
-            padding: 7px 11px;
-            border: 1px solid rgba(255,255,255,.1);
-            border-radius: 30px;
-            color: #c6d7e7;
-            font-size: 11px;
-        }
-
-        .pricing-section { background: #0a1727; }
-        .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-        .price-card {
-            padding: 27px;
-            border: 1px solid var(--line);
-            border-radius: 19px;
-            background: var(--surface);
-        }
-        .price-card.featured {
-            border-color: rgba(49,215,232,.6);
-            background: linear-gradient(160deg, #153247, #101e30 70%);
-            box-shadow: 0 15px 45px rgba(0,0,0,.2);
-        }
-        .price-label {
-            color: var(--cyan);
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-        .price-card h3 { margin-top: 12px; font-size: 20px; }
-        .price { margin: 18px 0; font-family: Outfit, sans-serif; font-size: 34px; font-weight: 800; }
-        .price small { color: var(--muted); font-family: "DM Sans", sans-serif; font-size: 12px; font-weight: 500; }
-        .price-card p { min-height: 48px; color: var(--muted); font-size: 13px; }
-        .price-card ul { margin: 20px 0 24px; list-style: none; }
-        .price-card li { padding: 8px 0; border-bottom: 1px solid var(--line); color: #c4d0df; font-size: 13px; }
-        .price-card li::before { content: "✓"; margin-right: 9px; color: var(--cyan); font-weight: 800; }
-        .price-card .btn { width: 100%; }
-
-        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch; }
-        .info-panel {
-            padding: 32px;
-            border: 1px solid var(--line);
-            border-radius: var(--radius);
-            background: var(--surface);
-        }
-        .info-panel h3 { margin-bottom: 19px; font-size: 23px; }
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            padding: 13px 0;
-            border-bottom: 1px solid var(--line);
-            color: #c4d0df;
-            font-size: 13px;
-        }
-        .info-row:last-child { border-bottom: 0; }
-        .info-row strong { color: var(--cyan); text-align: right; }
-        .facility-list { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
-        .facility {
-            padding: 17px;
-            border: 1px solid var(--line);
-            border-radius: 13px;
-            background: rgba(255,255,255,.025);
-        }
-        .facility span { display: block; margin-bottom: 8px; font-size: 23px; }
-        .facility strong { font-size: 13px; }
-
-        .cta {
-            padding: 65px 25px;
-            border: 1px solid rgba(49,215,232,.2);
-            border-radius: 26px;
-            text-align: center;
-            background:
-                radial-gradient(ellipse at 50% 0%, rgba(49,215,232,.16), transparent 60%),
-                #102238;
-        }
-        .cta h2 { font-size: clamp(29px, 4vw, 42px); }
-        .cta p { max-width: 580px; margin: 15px auto 25px; color: var(--muted); font-size: 14px; }
-
-        footer { padding: 30px 0; border-top: 1px solid var(--line); background: #060e19; }
-        .footer-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-        .footer-content p, .footer-links a { color: #8293a8; font-size: 12px; }
-        .footer-links { display: flex; gap: 20px; }
-        .footer-links a:hover { color: var(--cyan); }
-
-        @media (max-width: 900px) {
-            .nav-links { gap: 17px; }
-            .hero-grid { gap: 25px; }
-            .hero h1 { font-size: 54px; }
-            .pricing-grid { grid-template-columns: 1fr 1fr; }
-            .price-card:last-child { grid-column: 1 / -1; }
-        }
-        @media (max-width: 720px) {
-            .navbar { min-height: 68px; }
-            .menu-toggle { display: block; }
-            .nav-links {
-                display: none;
-                position: absolute;
-                top: 68px;
-                left: 0;
-                right: 0;
-                padding: 20px 5%;
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 18px;
-                background: #0a1727;
-                border-bottom: 1px solid var(--line);
-            }
-            .nav-links.active { display: flex; }
-            .nav-actions .btn-outline { display: none; }
-            .hero { padding: 70px 0 65px; }
-            .hero-grid { grid-template-columns: 1fr; }
-            .hero h1 { font-size: 48px; }
-            .hero-visual { min-height: 360px; }
-            .visual-card { min-height: 315px; }
-            .stats-grid { grid-template-columns: 1fr 1fr; }
-            .stat:nth-child(2) { border-right: 0; }
-            .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-            section { padding: 68px 0; }
-            .sports-grid, .info-grid { grid-template-columns: 1fr; }
-            .pricing-grid { grid-template-columns: 1fr; }
-            .price-card:last-child { grid-column: auto; }
-        }
-        @media (max-width: 430px) {
-            .brand { font-size: 17px; }
-            .brand-mark { width: 36px; height: 36px; }
-            .nav-actions .btn { padding: 10px 12px; font-size: 12px; }
-            .hero h1 { font-size: 41px; letter-spacing: -1.5px; }
-            .hero-copy { font-size: 15px; }
-            .hero-buttons .btn { width: 100%; }
-            .visual-card { padding: 22px; }
-            .sport-card, .info-panel { padding: 24px; }
-            .facility-list { grid-template-columns: 1fr 1fr; }
-        }
-    </style>
+    <meta name="description" content="AMB Sports Arena swimming and badminton facilities, memberships and training.">
+    <title>AMB Sports Arena | Premium Sports & Recreation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-
 <body>
-    <div class="demo-note">
-        Portfolio demonstration project · Not an official live booking service
-    </div>
-
-    <header>
-        <nav class="navbar container">
-            <a href="{{ url_for('home') }}" class="brand" aria-label="AMB Sports Arena home">
-                <span class="brand-mark">A</span>
-                <span>AMB <span>SPORTS ARENA</span></span>
+    <header class="site-header">
+        <nav class="container nav-wrap" aria-label="Primary navigation">
+            <a href="{{ url_for('home') }}" class="brand">
+                <span class="brand-mark">AMB</span>
+                <span class="brand-name"><strong>Sports Arena</strong><small>Swimming · Badminton</small></span>
             </a>
-
-            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
-                ☰
-            </button>
-
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
             <ul class="nav-links" id="navMenu">
-                <li><a href="#home">Home</a></li>
                 <li><a href="#sports">Sports</a></li>
-                <li><a href="#membership">Membership</a></li>
+                <li><a href="#memberships">Memberships</a></li>
                 <li><a href="#facilities">Facilities</a></li>
             </ul>
-
             <div class="nav-actions">
-                <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
-                <a href="{{ url_for('signup') }}" class="btn btn-primary">Join Now ↗</a>
+                <a class="button button-outline button-small" href="{{ url_for('login') }}">Login</a>
+                <a class="button button-primary button-small" href="{{ url_for('signup') }}">Join</a>
             </div>
         </nav>
     </header>
 
     <main>
-        <section class="hero" id="home">
-            <div class="container hero-grid">
-                <div>
-                    <div class="eyebrow"><span class="eyebrow-dot"></span> Your game. Your arena.</div>
-                    <h1>Play Beyond <span class="gradient-text">Limits.</span></h1>
-                    <p class="hero-copy">
-                        Discover a place to move, learn and compete. From refreshing swimming
-                        sessions to energetic badminton games, make every day an active one.
-                    </p>
-
-                    <div class="hero-buttons">
-                        <a href="{{ url_for('signup') }}" class="btn btn-primary">Get Started ↗</a>
-                        <a href="#sports" class="btn btn-outline">Explore Sports ↓</a>
+        <section class="public-hero" id="home">
+            <div class="container hero-inner">
+                <div class="hero-copy">
+                    <div class="kicker">Your game. Your arena.</div>
+                    <h1>Move better.<em>Play stronger.</em></h1>
+                    <p class="hero-lede">Swimming and badminton experiences for training, recreation and competition at AMB Sports Arena.</p>
+                    <div class="hero-actions">
+                        <a class="button button-primary" href="{{ url_for('booking') }}">Book a Session →</a>
+                        <a class="button button-outline" href="#memberships">View Memberships</a>
                     </div>
-
-                    <p class="hero-note">Swimming · Badminton · Training · Memberships</p>
-                </div>
-
-                <div class="hero-visual" aria-label="Swimming and badminton highlights">
-                    <div class="visual-glow"></div>
-                    <div class="visual-card">
-                        <div class="visual-top">
-                            <span>AMB Sports Arena</span>
-                            <span class="live-pill">SPORTS & FITNESS</span>
-                        </div>
-                        <h2 class="visual-title">Find Your <span class="gradient-text">Game.</span></h2>
-                        <p class="visual-subtitle">Train with purpose. Play with passion.</p>
-
-                        <div class="sport-tiles">
-                            <div class="sport-tile">
-                                <span class="sport-icon">🏊</span>
-                                <div>
-                                    <strong>Swimming</strong><br>
-                                    <small>Learn · Train · Improve</small>
-                                </div>
-                            </div>
-                            <div class="sport-tile">
-                                <span class="sport-icon">🏸</span>
-                                <div>
-                                    <strong>Badminton</strong><br>
-                                    <small>Play · Practice · Compete</small>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="hero-meta">
+                        <div><strong>Swimming</strong>Morning & evening sessions</div>
+                        <div><strong>Badminton</strong>Two courts</div>
+                        <div><strong>Training</strong>Kids & adults</div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <div class="stats">
-            <div class="container stats-grid">
-                <div class="stat"><strong>02</strong><span>Sports experiences</span></div>
-                <div class="stat"><strong>02</strong><span>Badminton courts</span></div>
-                <div class="stat"><strong>7 Days</strong><span>Hourly booking availability</span></div>
-                <div class="stat"><strong>All Levels</strong><span>Learn and improve</span></div>
-            </div>
-        </div>
-
-        <section id="sports">
+        <section class="section" id="sports">
             <div class="container">
                 <div class="section-heading">
-                    <span class="section-tag">Explore the arena</span>
-                    <h2>Choose Your <span class="gradient-text">Sport</span></h2>
-                    <p>Build confidence, develop skills and enjoy an active lifestyle through sports.</p>
+                    <div class="kicker">Choose your discipline</div>
+                    <h2>Two ways to stay in motion</h2>
+                    <p>Explore the swimming and badminton experiences currently offered.</p>
                 </div>
-
                 <div class="sports-grid">
-                    <article class="sport-card">
-                        <span class="large-icon">🏊</span>
-                        <h3>Swimming</h3>
-                        <p>
-                            Make time for the water with swimming memberships and training
-                            options designed for kids and adults.
-                        </p>
-                        <div class="feature-list">
-                            <span>Monthly plans</span>
-                            <span>15-day plans</span>
-                            <span>Training options</span>
-                            <span>7-visit punch card</span>
+                    <article class="sport-feature swimming">
+                        <div class="sport-feature-content">
+                            <div class="kicker">Aquatics</div>
+                            <h3>Swimming</h3>
+                            <p>Monthly, 15-day, training and 7-visit options for regular swimming and skill development.</p>
+                            <a class="button button-primary" href="{{ url_for('booking') }}">Explore Swimming</a>
                         </div>
                     </article>
-
-                    <article class="sport-card">
-                        <span class="large-icon">🏸</span>
-                        <h3>Badminton</h3>
-                        <p>
-                            Enjoy court sessions, monthly memberships and kids coaching
-                            options across two badminton courts.
-                        </p>
-                        <div class="feature-list">
-                            <span>Hourly booking</span>
-                            <span>Monthly membership</span>
-                            <span>Kids coaching</span>
-                            <span>Two courts</span>
+                    <article class="sport-feature badminton">
+                        <div class="sport-feature-content">
+                            <div class="kicker">Court sport</div>
+                            <h3>Badminton</h3>
+                            <p>Monthly membership, hourly court bookings and kids coaching across two courts.</p>
+                            <a class="button button-primary" href="{{ url_for('booking') }}">Explore Badminton</a>
                         </div>
                     </article>
                 </div>
             </div>
         </section>
 
-        <section class="pricing-section" id="membership">
+        <section class="section section-soft" id="memberships">
             <div class="container">
-                <div class="section-heading">
-                    <span class="section-tag">Membership options</span>
-                    <h2>Plans That Fit Your <span class="gradient-text">Game</span></h2>
-                    <p>Explore the sample membership options and choose the sport you want to enjoy.</p>
+                <div class="section-heading center">
+                    <div class="kicker">Memberships</div>
+                    <h2>Plans for every pace</h2>
+                    <p>Current published facility prices and options.</p>
                 </div>
-
-                <div class="pricing-grid">
-                    <article class="price-card">
-                        <span class="price-label">Swimming</span>
+                <figure style="margin:0 0 24px;text-align:center">
+                    <img src="{{ url_for('static', filename='images/amb-badminton-fee-structure.jpg') }}" alt="AMB badminton fee structure" style="max-height:430px;width:auto;margin:auto;border-radius:18px;box-shadow:var(--shadow)">
+                </figure>
+                <div class="plan-grid">
+                    <article class="plan-card">
+                        <div class="plan-label">Swimming</div>
                         <h3>Monthly · Without Training</h3>
-                        <div class="price">₹3,000 <small>/ month</small></div>
-                        <p>Swimming membership without training sessions.</p>
+                        <div class="plan-price">₹3,000 <small>/ month</small></div>
+                        <p>Monthly swimming membership without training sessions.</p>
                         <ul>
-                            <li>Monthly membership</li>
-                            <li>Morning and evening sessions</li>
-                            <li>For regular swimming</li>
+                            <li>Morning or evening sessions</li>
+                            <li>Regular swimming access</li>
                         </ul>
-                        <a href="{{ url_for('signup') }}" class="btn btn-outline">Get Started</a>
                     </article>
-
-                    <article class="price-card featured">
-                        <span class="price-label">Swimming · Training</span>
+                    <article class="plan-card featured">
+                        <div class="plan-label">Swimming · Training</div>
                         <h3>Monthly · With Training</h3>
-                        <div class="price">₹3,500 <small>/ month</small></div>
+                        <div class="plan-price">₹3,500 <small>/ month</small></div>
                         <p>Monthly swimming membership with training.</p>
                         <ul>
-                            <li>Training included</li>
-                            <li>Kids: 15 sessions</li>
-                            <li>Adults: 10 sessions</li>
+                            <li>Kids: 15 training sessions</li>
+                            <li>Adults: 10 training sessions</li>
                         </ul>
-                        <a href="{{ url_for('signup') }}" class="btn btn-primary">Get Started ↗</a>
                     </article>
-
-                    <article class="price-card">
-                        <span class="price-label">Swimming</span>
+                    <article class="plan-card">
+                        <div class="plan-label">Swimming</div>
                         <h3>15-Day Membership</h3>
-                        <div class="price">₹1,500–₹2,000 <small>/ 15 days</small></div>
-                        <p>Choose the 15-day option with or without training.</p>
+                        <div class="plan-price">₹1,500–₹2,000</div>
+                        <p>Without training: ₹1,500; with training: ₹2,000.</p>
                         <ul>
-                            <li>Without training: ₹1,500</li>
-                            <li>With training: ₹2,000</li>
                             <li>Kids: 7 training sessions</li>
                             <li>Adults: 5 training sessions</li>
                         </ul>
-                        <a href="{{ url_for('signup') }}" class="btn btn-outline">Get Started</a>
                     </article>
-
-                    <article class="price-card">
-                        <span class="price-label">Swimming</span>
+                    <article class="plan-card">
+                        <div class="plan-label">Swimming</div>
                         <h3>7-Visit Punch Card</h3>
-                        <div class="price">₹1,000 <small>/ 7 visits</small></div>
-                        <p>A visit-based option for swimming.</p>
+                        <div class="plan-price">₹1,000 <small>/ 7 visits</small></div>
+                        <p>Valid for 30 days; for swimmers who already know swimming.</p>
                         <ul>
                             <li>7 visits</li>
-                            <li>Flexible visit-based plan</li>
+                            <li>Recreational swimming only</li>
+                            <li>Non-transferable</li>
                         </ul>
-                        <a href="{{ url_for('signup') }}" class="btn btn-outline">Get Started</a>
                     </article>
-
-                    <article class="price-card">
-                        <span class="price-label">Badminton</span>
+                    <article class="plan-card">
+                        <div class="plan-label">Badminton</div>
                         <h3>Monthly Membership</h3>
-                        <div class="price">₹1,500 <small>/ person / month</small></div>
+                        <div class="plan-price">₹1,500 <small>/ person / month</small></div>
                         <p>Monthly badminton membership.</p>
                         <ul>
-                            <li>Monday to Saturday</li>
+                            <li>Monday–Saturday</li>
                             <li>4–6 people per court</li>
-                            <li>Fixed membership slots</li>
                         </ul>
-                        <a href="{{ url_for('signup') }}" class="btn btn-outline">Get Started</a>
                     </article>
-
-                    <article class="price-card">
-                        <span class="price-label">Badminton</span>
+                    <article class="plan-card">
+                        <div class="plan-label">Badminton</div>
                         <h3>Hourly Court Booking</h3>
-                        <div class="price">₹500 <small>/ court / hour</small></div>
-                        <p>Book a badminton court for an hourly session.</p>
+                        <div class="plan-price">₹500 <small>/ court / hour</small></div>
+                        <p>Hourly badminton court sessions.</p>
                         <ul>
-                            <li>Monday to Sunday</li>
+                            <li>Monday–Sunday</li>
                             <li>4–6 people per court</li>
                             <li>Two courts available</li>
                         </ul>
-                        <a href="{{ url_for('signup') }}" class="btn btn-outline">Get Started</a>
                     </article>
-
-                    <article class="price-card">
-                        <span class="price-label">Badminton</span>
+                    <article class="plan-card">
+                        <div class="plan-label">Badminton</div>
                         <h3>Kids Coaching</h3>
-                        <div class="price">₹2,500 <small>/ child / month</small></div>
-                        <p>Badminton coaching option for children.</p>
+                        <div class="plan-price">₹2,500 <small>/ child / month</small></div>
+                        <p>Badminton coaching for children.</p>
                         <ul>
-                            <li>Coaching reservation</li>
-                            <li>5 PM to 7 PM</li>
-                            <li>Follow coach instructions</li>
+                            <li>Reserved 5 PM–7 PM coaching</li>
                         </ul>
-                        <a href="{{ url_for('signup') }}" class="btn btn-outline">Get Started</a>
                     </article>
                 </div>
             </div>
         </section>
 
-        <section id="facilities">
+        <section class="section" id="facilities">
             <div class="container">
                 <div class="section-heading">
-                    <span class="section-tag">Plan your visit</span>
-                    <h2>Timings & <span class="gradient-text">Facilities</span></h2>
-                    <p>Check the listed session timings and facilities before planning your visit.</p>
+                    <div class="kicker">Plan your visit</div>
+                    <h2>Hours & facilities</h2>
                 </div>
-
-                <div class="info-grid">
+                <div class="facility-layout">
                     <div class="info-panel">
-                        <h3>Session Timings</h3>
-                        <div class="info-row"><span>Swimming · Morning</span><strong>6 AM – 8 AM</strong></div>
-                        <div class="info-row"><span>Swimming · Evening</span><strong>4 PM – 8 PM</strong></div>
-                        <div class="info-row"><span>Badminton · Court hours</span><strong>5 AM – 9 PM</strong></div>
-                        <div class="info-row"><span>Badminton · Coaching</span><strong>5 PM – 7 PM</strong></div>
-                        <div class="info-row"><span>Badminton monthly membership</span><strong>Mon – Sat</strong></div>
-                        <div class="info-row"><span>Badminton hourly booking</span><strong>Mon – Sun</strong></div>
+                        <h3>Operating information</h3>
+                        <div class="info-row"><span>Pool · General morning</span><strong>Tue–Sun, 6 AM–10 AM</strong></div>
+                        <div class="info-row"><span>Pool · General evening</span><strong>Tue–Sun, 3 PM–8 PM</strong></div>
+                        <div class="info-row"><span>Membership morning</span><strong>6 AM–8 AM</strong></div>
+                        <div class="info-row"><span>Membership evening</span><strong>5 PM–8 PM</strong></div>
+                        <div class="info-row"><span>Punch-card morning</span><strong>6 AM–8 AM</strong></div>
+                        <div class="info-row"><span>Punch-card evening</span><strong>4 PM–8 PM</strong></div>
+                        <div class="info-row"><span>Training</span><strong>Tue–Sat</strong></div>
+                        <div class="info-row"><span>Monday</span><strong>Pool maintenance</strong></div>
+                        <div class="info-row"><span>Badminton courts</span><strong>5 AM–9 PM</strong></div>
+                        <div class="info-row"><span>Coaching reservation</span><strong>5 PM–7 PM</strong></div>
+                        <div class="info-row"><span>Monthly badminton</span><strong>Mon–Sat</strong></div>
+                        <div class="info-row"><span>Hourly badminton</span><strong>Mon–Sun</strong></div>
+                        <div class="info-row"><span>Special ladies timing</span><strong>11 AM–12 PM · applicability to confirm</strong></div>
                     </div>
-
                     <div class="info-panel">
-                        <h3>Available Facilities</h3>
-                        <div class="facility-list">
-                            <div class="facility"><span>🚰</span><strong>Drinking Water</strong></div>
-                            <div class="facility"><span>🅿️</span><strong>Spacious Parking</strong></div>
-                            <div class="facility"><span>🚻</span><strong>Toilets</strong></div>
-                            <div class="facility"><span>👕</span><strong>Changing Rooms</strong></div>
+                        <h3>Listed facility amenities</h3>
+                        <div class="facility-tags">
+                            <div class="facility-tag">🚰 Drinking Water</div>
+                            <div class="facility-tag">🅿️ Spacious Parking</div>
+                            <div class="facility-tag">🚻 Toilets</div>
+                            <div class="facility-tag">👕 Changing Rooms</div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section>
+        <section class="section section-soft">
             <div class="container">
-                <div class="cta">
-                    <span class="section-tag">Your next step starts here</span>
-                    <h2>Ready to Get <span class="gradient-text">Moving?</span></h2>
-                    <p>Create an account in the demonstration application to explore the customer dashboard and booking workflow.</p>
-                    <a href="{{ url_for('signup') }}" class="btn btn-primary">Create Your Account ↗</a>
+                <div class="section-heading">
+                    <div class="kicker">Rules & regulations</div>
+                    <h2>Swim and play responsibly</h2>
+                </div>
+                <div class="facility-layout">
+                    <div class="info-panel">
+                        <h3>Pool rules</h3>
+                        <p>Shower before entering; nylon swimming dress and swimming cap are compulsory. No diving, running, pushing, photography, rough play or bombing.</p>
+                    </div>
+                    <div class="info-panel">
+                        <h3>Safety & conduct</h3>
+                        <p>No food or drinks. Do not use the pool with cold, cough, open wounds or skin allergies; infectious diseases and drunken persons are not permitted. Parents must watch children from reception.</p>
+                    </div>
+                </div>
+                <div class="facility-layout" style="margin-top:22px">
+                    <div class="info-panel">
+                        <h3>Badminton rules</h3>
+                        <p>Non-marking shoes are compulsory on wooden courts. Outside footwear, food and drinks are not allowed on the courts. Fixed slots must be followed and memberships are non-transferable.</p>
+                    </div>
+                    <div class="info-panel">
+                        <h3>Bookings & conduct</h3>
+                        <p>Coaching students must follow coach instructions and discipline. Missed or unused sessions are not refundable. Management reserves the right to modify or enforce facility rules.</p>
+                    </div>
+                </div>
+                <p style="color:var(--muted);margin-top:18px">24-hour CCTV operation. Management is not responsible for personal belongings left behind. Vehicle parking is at the owner's risk.</p>
+            </div>
+        </section>
+
+        <section class="section section-dark">
+            <div class="container">
+                <div class="section-heading center">
+                    <div class="kicker">Contact</div>
+                    <h2>AMB Sports Arena, Ongole</h2>
+                    <p>Swimming: 8500079393 · 8500079696<br>Badminton: 8500079393</p>
+                    <a class="button button-primary" href="{{ url_for('signup') }}">Create an Account</a>
                 </div>
             </div>
         </section>
     </main>
 
-    <footer>
-        <div class="container footer-content">
-            <a href="{{ url_for('home') }}" class="brand">
-                <span class="brand-mark">A</span>
-                <span>AMB <span>SPORTS ARENA</span></span>
-            </a>
-            <p>© <span id="year"></span> AMB Sports Arena · Portfolio demonstration</p>
-            <div class="footer-links">
-                <a href="#home">Home</a>
-                <a href="#sports">Sports</a>
-                <a href="{{ url_for('login') }}">Login</a>
+    <footer class="footer">
+        <div class="container footer-grid">
+            <div>
+                <a href="{{ url_for('home') }}" class="brand">
+                    <span class="brand-mark">AMB</span>
+                    <span class="brand-name"><strong>Sports Arena</strong><small>Swimming · Badminton</small></span>
+                </a>
+                <p class="footer-note">AMB Sports Arena · Ongole, Andhra Pradesh</p>
             </div>
+            <div><h3>Explore</h3><p><a href="#sports">Sports</a><br><a href="#memberships">Memberships</a></p></div>
+            <div><h3>Account</h3><p><a href="{{ url_for('login') }}">Login</a><br><a href="{{ url_for('signup') }}">Create Account</a></p></div>
         </div>
     </footer>
-
-    <script>
-        const menuToggle = document.getElementById("menuToggle");
-        const navMenu = document.getElementById("navMenu");
-
-        if (menuToggle && navMenu) {
-            menuToggle.addEventListener("click", () => {
-                const isOpen = navMenu.classList.toggle("active");
-                menuToggle.setAttribute("aria-expanded", String(isOpen));
-            });
-
-            navMenu.querySelectorAll("a").forEach(link => {
-                link.addEventListener("click", () => {
-                    navMenu.classList.remove("active");
-                    menuToggle.setAttribute("aria-expanded", "false");
-                });
-            });
-        }
-
-        const yearElement = document.getElementById("year");
-        if (yearElement) {
-            yearElement.textContent = new Date().getFullYear();
-        }
-    </script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

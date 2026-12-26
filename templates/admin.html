@@ -1,212 +1,138 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard | AMB Sports Arena</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg:#07111f;--surface:#101e30;--surface2:#172940;
-            --text:#f4f8ff;--muted:#9aabc0;--cyan:#31d7e8;
-            --line:rgba(255,255,255,.09);
-        }
-        *{box-sizing:border-box;margin:0;padding:0}
-        body{background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;line-height:1.6}
-        a{text-decoration:none;color:inherit}
-        .container{width:min(1250px,94%);margin:auto}
-        header{background:#091625;border-bottom:1px solid var(--line)}
-        .nav{min-height:74px;display:flex;align-items:center;justify-content:space-between;gap:15px}
-        .brand{font-family:Outfit,sans-serif;font-size:20px;font-weight:800}
-        .brand span{color:var(--cyan)}
-        .nav-right{display:flex;align-items:center;gap:12px}
-        .admin-label{font-size:11px;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;font-weight:800}
-        .btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border:1px solid var(--line);border-radius:9px;color:var(--text);font-size:12px;font-weight:700;background:transparent;cursor:pointer}
-        .btn:hover{border-color:var(--cyan)}
-        .main{padding:38px 0 70px}
-        .eyebrow{font-size:11px;color:var(--cyan);font-weight:800;letter-spacing:1.7px;text-transform:uppercase}
-        h1,h2,h3{font-family:Outfit,sans-serif;line-height:1.2}
-        h1{font-size:clamp(28px,4vw,38px);margin:8px 0}
-        .muted{color:var(--muted);font-size:13px}
-        .flash-wrap{margin:22px 0}
-        .flash{padding:13px 16px;border-radius:10px;margin-bottom:9px;background:var(--surface);border:1px solid var(--line);font-size:13px}
-        .flash.success{color:#8bf0c5;border-color:rgba(67,220,157,.35)}
-        .flash.error{color:#ffaaaa;border-color:rgba(255,100,100,.35)}
-        .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
-        .stat{padding:22px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
-        .stat span{color:var(--muted);font-size:12px}
-        .stat strong{display:block;margin-top:5px;font-family:Outfit,sans-serif;font-size:30px}
-        .stat.total strong{color:var(--cyan)}
-        .stat.pending strong{color:#ffd17d}
-        .stat.approved strong{color:#80e9b9}
-        .panel{border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden}
-        .panel-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 22px;border-bottom:1px solid var(--line)}
-        .panel-head h2{font-size:20px}
-        .table-wrap{overflow-x:auto}
-        table{width:100%;border-collapse:collapse;min-width:1050px}
-        th,td{padding:14px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
-        th{background:#14253a;color:#9fb3c9;font-size:10px;letter-spacing:.9px;text-transform:uppercase}
-        td{font-size:12px;color:#dce6f2}
-        tbody tr:last-child td{border-bottom:0}
-        tbody tr:hover{background:rgba(255,255,255,.025)}
-        .customer strong{display:block;color:#fff;font-size:12px}
-        .customer small{display:block;color:var(--muted);font-size:10px;overflow-wrap:anywhere}
-        .status{display:inline-block;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:800}
-        .pending{background:rgba(255,190,80,.12);color:#ffd17d}
-        .approved{background:rgba(67,220,157,.12);color:#80e9b9}
-        .rejected{background:rgba(255,100,100,.12);color:#ffaaaa}
-        .actions{display:flex;flex-wrap:wrap;gap:6px}
-        .actions form{display:inline}
-        .action-btn{padding:7px 9px;border:0;border-radius:7px;font-size:10px;font-weight:800;cursor:pointer}
-        .approve{background:rgba(67,220,157,.15);color:#80e9b9}
-        .reject{background:rgba(255,100,100,.14);color:#ffaaaa}
-        .reset{background:rgba(255,255,255,.1);color:#dce6f2}
-        .action-btn:hover{filter:brightness(1.2)}
-        .empty{padding:45px;text-align:center;color:var(--muted);font-size:13px}
-        .empty strong{display:block;margin-bottom:7px;color:var(--text);font-family:Outfit,sans-serif;font-size:19px}
-        footer{padding:22px 0;border-top:1px solid var(--line);color:#8293a8;font-size:12px}
-        @media(max-width:650px){
-            .nav{padding:12px 0;flex-wrap:wrap}
-            .stats{grid-template-columns:1fr}
-            .panel-head{align-items:flex-start;flex-direction:column}
-            .main{padding-top:28px}
-        }
-    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
-    <header>
-        <div class="container nav">
-            <a href="{{ url_for('home') }}" class="brand">AMB <span>SPORTS ARENA</span></a>
-            <div class="nav-right">
-                <span class="admin-label">Admin Control</span>
-                <a href="{{ url_for('logout') }}" class="btn">Logout ↗</a>
-            </div>
+<body class="app-page">
+    <header class="app-header">
+        <div class="container app-nav">
+            <a href="{{ url_for('home') }}" class="brand">
+                <span class="brand-mark">AMB</span>
+                <span class="brand-name"><strong>Sports Arena</strong><small>Admin control</small></span>
+            </a>
+            <a class="button button-outline button-small" href="{{ url_for('logout') }}">Logout</a>
         </div>
     </header>
-
-    <main class="container main">
-        <div class="eyebrow">Management overview</div>
-        <h1>Admin Dashboard</h1>
-        <p class="muted">Review booking requests, manage approvals and monitor court assignments.</p>
-
-        <div class="flash-wrap">
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% for category, message in messages %}
-                    <div class="flash {{ category }}">{{ message }}</div>
-                {% endfor %}
-            {% endwith %}
+    <main class="container app-main">
+        <div class="page-heading">
+            <div>
+                <div class="kicker" style="color:#8b7138">Management overview</div>
+                <h1>Admin Dashboard</h1>
+                <p>Review booking requests, manage approvals and monitor court assignments.</p>
+            </div>
         </div>
 
-        <section class="stats">
-            <div class="stat total">
-                <span>Total booking requests</span>
-                <strong>{{ total_bookings }}</strong>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="stats-grid">
+            <div class="stat-card"><span>Total requests</span><strong>{{ total_bookings }}</strong></div>
+            <div class="stat-card pending"><span>Waiting for approval</span><strong>{{ pending_bookings }}</strong></div>
+            <div class="stat-card approved"><span>Approved bookings</span><strong>{{ approved_bookings }}</strong></div>
+        </div>
+
+        {% if punch_cards %}
+        <section class="panel" style="margin-bottom:26px">
+            <div class="panel-head">
+                <div><h2>Swimming 7-Visit Punch Cards</h2><p style="color:var(--muted);margin:4px 0 0">Confirm payment only after verification.</p></div>
             </div>
-            <div class="stat pending">
-                <span>Waiting for approval</span>
-                <strong>{{ pending_bookings }}</strong>
-            </div>
-            <div class="stat approved">
-                <span>Approved bookings</span>
-                <strong>{{ approved_bookings }}</strong>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Card</th><th>Customer</th><th>Payment</th><th>Activation</th><th>Expiry</th><th>Used / Remaining</th><th>Status</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for card in punch_cards %}
+                        <tr>
+                            <td>#{{ card.id }}</td>
+                            <td>{{ card.customer_name }}<br><small>{{ card.customer_email }}</small></td>
+                            <td>{{ card.payment_status|title }}</td>
+                            <td>{{ card.activation_date or "—" }}</td>
+                            <td>{{ card.expiry_date or "—" }}</td>
+                            <td>{{ card.used_visits }} / {{ card.remaining_visits }}</td>
+                            <td>{{ card.status|title }}</td>
+                            <td>
+                                {% if card.status == 'pending' %}
+                                <form method="POST" action="{{ url_for('activate_punch_card', card_id=card.id) }}">
+                                    <button type="submit" class="action-btn approve">Confirm & Activate</button>
+                                </form>
+                                {% endif %}
+                                <form method="POST" action="{{ url_for('record_punch_card_visit') }}" style="margin-top:6px">
+                                    <input type="hidden" name="card_id" value="{{ card.id }}">
+                                    <input type="number" name="booking_id" placeholder="Approved booking ID" required style="width:110px">
+                                    <button type="submit" class="action-btn pending">Record Visit</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </section>
+        {% endif %}
 
         <section class="panel">
             <div class="panel-head">
-                <div>
-                    <h2>Booking Management</h2>
-                    <p class="muted">All customer booking requests appear here.</p>
-                </div>
-                <span class="muted">{{ total_bookings }} total record(s)</span>
+                <div><h2>Booking Management</h2><p style="color:var(--muted);margin:4px 0 0">All customer booking requests appear here.</p></div>
+                <span>{{ total_bookings }} total record(s)</span>
             </div>
-
             {% if bookings %}
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Customer</th>
-                                <th>Sport</th>
-                                <th>Service</th>
-                                <th>Date</th>
-                                <th>Group</th>
-                                <th>Preferred Time</th>
-                                <th>Court</th>
-                                <th>Amount</th>
-                                <th>Status</th>
-                                <th>Manage</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for booking in bookings %}
-                                <tr>
-                                    <td>#{{ booking.id }}</td>
-                                    <td class="customer">
-                                        <strong>{{ booking.customer_name }}</strong>
-                                        <small>{{ booking.customer_email }}</small>
-                                        <small>{{ booking.customer_phone }}</small>
-                                    </td>
-                                    <td>{{ booking.sport }}</td>
-                                    <td>{{ booking.booking_type or booking.session }}</td>
-                                    <td>{{ booking.booking_date }}</td>
-                                    <td>{{ booking.group_size or 1 }}</td>
-                                    <td>{{ booking.preferred_time or "—" }}</td>
-                                    <td>
-                                        {% if booking.court_number %}
-                                            Court {{ booking.court_number }}
-                                        {% else %}
-                                            —
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        {% if booking.amount %}
-                                            ₹{{ booking.amount }}
-                                        {% else %}
-                                            To confirm
-                                        {% endif %}
-                                    </td>
-                                    <td>
-                                        <span class="status {{ booking.status|lower }}">
-                                            {{ booking.status }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="actions">
-                                            <form method="POST" action="{{ url_for('update_booking_status', booking_id=booking.id) }}">
-                                                <input type="hidden" name="status" value="Approved">
-                                                <button type="submit" class="action-btn approve">Approve</button>
-                                            </form>
-                                            <form method="POST" action="{{ url_for('update_booking_status', booking_id=booking.id) }}">
-                                                <input type="hidden" name="status" value="Rejected">
-                                                <button type="submit" class="action-btn reject">Reject</button>
-                                            </form>
-                                            <form method="POST" action="{{ url_for('update_booking_status', booking_id=booking.id) }}">
-                                                <input type="hidden" name="status" value="Pending">
-                                                <button type="submit" class="action-btn reset">Pending</button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>Customer</th><th>Sport</th><th>Service</th><th>Date</th>
+                            <th>Group</th><th>Preferred Time</th><th>Court</th><th>Amount</th><th>Status</th><th>Manage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>#{{ booking.id }}</td>
+                            <td class="customer">
+                                <strong>{{ booking.customer_name }}</strong>
+                                <small>{{ booking.customer_email }}</small>
+                                <small>{{ booking.customer_phone }}</small>
+                            </td>
+                            <td>{{ booking.sport }}</td>
+                            <td>{{ booking.booking_type or booking.session }}</td>
+                            <td>{{ booking.booking_date }}</td>
+                            <td>{{ booking.group_size or 1 }}</td>
+                            <td>{{ booking.preferred_time or "—" }}</td>
+                            <td>{% if booking.court_number %}Court {{ booking.court_number }}{% else %}—{% endif %}</td>
+                            <td>{% if booking.amount %}₹{{ booking.amount }}{% else %}To confirm{% endif %}</td>
+                            <td><span class="status {{ booking.status|lower }}">{{ booking.status }}</span></td>
+                            <td>
+                                <div class="admin-actions">
+                                    <form method="POST" action="{{ url_for('update_booking_status', booking_id=booking.id) }}">
+                                        <input type="hidden" name="status" value="Approved">
+                                        <button type="submit" class="action-btn approve">Approve</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('update_booking_status', booking_id=booking.id) }}">
+                                        <input type="hidden" name="status" value="Rejected">
+                                        <button type="submit" class="action-btn reject">Reject</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('update_booking_status', booking_id=booking.id) }}">
+                                        <input type="hidden" name="status" value="Pending">
+                                        <button type="submit" class="action-btn pending">Pending</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
             {% else %}
-                <div class="empty">
-                    <strong>No booking requests yet</strong>
-                    New customer booking requests will appear here.
-                </div>
+            <div class="empty-state"><strong>No booking requests yet</strong>New customer booking requests will appear here.</div>
             {% endif %}
         </section>
     </main>
-
-    <footer>
-        <div class="container">AMB Sports Arena · Admin demonstration panel</div>
-    </footer>
 </body>
 </html>
